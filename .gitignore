@@ -1,0 +1,19 @@
+# Files provided by Lydia: not published (see README)
+transaction-dataset.csv
+*.pdf
+
+# Python / Jupyter
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Model artifacts
+models/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
