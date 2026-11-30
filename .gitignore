@@ -17,3 +17,21 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Cache of expensive notebook results (see notebooks/common.py)
+cache/
+
+# Internal guide, not published
+BONNES_PRATIQUES_MLOPS.md
+
+# Pipeline outputs and experiment tracking
+artifacts/
+mlruns/
+mlflow.db
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/

@@ -1,0 +1,99 @@
+[project]
+name = "txn-labeling"
+version = "0.1.0"
+description = "Card transaction categorization (Lydia technical test): training pipeline and prediction API"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+# Runtime dependencies: everything the training pipeline and the prediction API need.
+# The Docker image installs only these (uv sync --no-dev).
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scikit-learn>=1.6",
+    "joblib>=1.4",
+    "pyyaml>=6.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pydantic>=2.7",
+]
+
+[project.scripts]
+txn-pipeline = "txn_labeling.pipeline.cli:main"
+
+[dependency-groups]
+# Development only: experiment tracking, notebooks, tests and quality tools.
+dev = [
+    "mlflow>=3.0",
+    "lightgbm>=4.3",
+    "jupyter>=1.0",
+    "ipykernel>=6.0",
+    "nbconvert>=7.0",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "httpx>=0.27",
+    "ruff>=0.8",
+    "ty>=0.0.1a1",
+    "pre-commit>=4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/txn_labeling"]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Quality tools
+# ---------------------------------------------------------------------------------------------------------------
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["cache", "mlruns", "artifacts"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import sorting
+    "B",        # bugbear
+    "UP",       # pyupgrade
+    "SIM",      # simplifications
+    "N",        # naming
+    "S",        # bandit (security)
+    "T20",      # no print() left in library code
+    "PTH",      # pathlib over os.path
+]
+ignore = [
+    "N803", "N806",  # X / X_train: standard ML naming for feature matrices
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is the point of tests
+"src/txn_labeling/pipeline/cli.py" = ["T20"]  # the CLI prints its report
+# Notebooks are an analysis deliverable: exploratory style, star import of the shared module, display via print
+"notebooks/**" = ["E402", "E501", "E702", "E731", "F403", "F405", "T20", "S101", "B023", "B905", "N802", "PTH"]
+
+[tool.ruff.format]
+# Executed notebooks are kept as-is (their outputs are part of the deliverable)
+exclude = ["*.ipynb"]
+
+[tool.ty.src]
+include = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "requires_data: needs the real dataset at the repository root (skipped otherwise, e.g. in CI)",
+]
+
+[tool.coverage.run]
+source = ["src/txn_labeling"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false

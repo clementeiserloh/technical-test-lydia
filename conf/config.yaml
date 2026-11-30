@@ -1,0 +1,35 @@
+# Single source of truth for the training pipeline and the API.
+# Loaded and validated by src/txn_labeling/config.py (typed dataclasses). Values were selected in the notebooks.
+
+data:
+  raw_path: transaction-dataset.csv     # not versioned: put the provided CSV at the repository root
+  test_size: 0.2                        # stratified hold-out, used only for the final evaluation
+  seed: 42
+
+model:                                  # M3 (notebook 04)
+  C: 10.0                               # logistic regression regularization (notebook 02, section 4.1)
+  tau: 0.6                              # text model decides alone above this confidence...
+  sim: 0.4                              # ...if the merchant is at least this similar to a known one
+
+review:                                 # human review policy P4 (notebook 06)
+  min_confidence: 0.5
+  min_similarity: 0.4                   # below: unknown merchant -> review
+
+quality_gate:                           # evaluated on the hold-out; the pipeline fails (no promotion) otherwise
+  min_macro_f1: 0.88
+  min_accuracy: 0.92
+  min_atm_recall: 0.95
+  max_stress_to_atm: 0.05               # robustness: known merchants forced to "chip, -40 EUR" sent to atm
+
+training:
+  refit_on_all_data: true               # after the gate passes, refit on train + hold-out before promotion
+
+paths:
+  artifacts_dir: artifacts              # one sub-folder per run: data splits, model, metrics
+  model_dir: models/current             # promoted model, loaded by the API
+
+tracking:
+  enabled: true
+  tracking_uri: sqlite:///mlflow.db     # local MLflow (runs + model registry), artifacts in ./mlruns
+  experiment: txn-labeling
+  registered_model: txn-labeling-m3

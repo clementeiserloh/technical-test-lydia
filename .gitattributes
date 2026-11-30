@@ -1,0 +1,3 @@
+# LF everywhere (consistent with the mixed-line-ending pre-commit hook and the Linux CI)
+* text=auto eol=lf
+*.png binary

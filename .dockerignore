@@ -1,0 +1,14 @@
+.venv
+.git
+cache
+artifacts
+models
+mlruns
+mlflow.db
+notebooks
+tests
+*.csv
+*.pdf
+BONNES_PRATIQUES_MLOPS.md
+.ruff_cache
+.pytest_cache
